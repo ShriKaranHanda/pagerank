@@ -99,7 +99,9 @@ P(X_{t+1} = j \mid X_t = i, X_{t-1}, \ldots, X_0) = P(X_{t+1} = j \mid X_t = i) 
 The transition probabilities form a \textbf{stochastic matrix} $P$ where $P_{ij} \geq 0$ and $\sum_{j} P_{ij} = 1$ for all $i$.
 \end{definition}
 
-% TODO: Add a bit about how to prove that a matrix is column-stochastic. If 1^T A = 1^T, then A is stochastic.
+\begin{remark}
+A matrix $A$ is column-stochastic if and only if $\mathbf{1}^T A = \mathbf{1}^T$, where $\mathbf{1}$ is the vector of all ones. This condition ensures that each column sums to 1, which is equivalent to saying that the probabilities of transitioning from any state to all possible states sum to 1.
+\end{remark}
 
 \begin{definition}
 A probability distribution $\pi$ is a \textbf{stationary distribution} of a Markov chain with transition matrix $P$ if:
@@ -161,8 +163,7 @@ Power iteration is an iterative algorithm for finding the dominant eigenvector o
 
 The convergence rate of power iteration is determined by the ratio of the second-largest eigenvalue to the largest eigenvalue.
 
-% TODO: Cite Trefethen and Bau here
-\begin{theorem}[Convergence Rate of Power Iteration]
+\begin{theorem}[Convergence Rate of Power Iteration \cite{trefethen1997numerical}]
 Let $A$ have eigenvalues $\lambda_1 = 1 > |\lambda_2| \geq |\lambda_3| \geq \cdots \geq |\lambda_n|$ with corresponding eigenvectors $\mathbf{v}_1, \mathbf{v}_2, \ldots, \mathbf{v}_n$. If $\mathbf{v}_0 = \sum_{i=1}^n c_i \mathbf{v}_i$ with $c_1 \neq 0$, then:
 \[
 \mathbf{v}_k = \frac{A^k \mathbf{v}_0}{\norm{A^k \mathbf{v}_0}} = \frac{c_1\mathbf{v}_1 + \sum_{i=2}^n c_i \lambda_i^k \mathbf{v}_i}{\norm{c_1\mathbf{v}_1 + \sum_{i=2}^n c_i \lambda_i^k \mathbf{v}_i}}
@@ -180,7 +181,7 @@ The quantity $\lambda_2$ is called the \textbf{subdominant eigenvalue}, and the 
 
 \subsection{Graph Construction}
 
-I construct a random directed graph with $n = 15$ nodes representing web pages. The graph is generated using the Erdős-Rényi random graph model with edge probability $p = 0.2$, ensuring sufficient connectivity for realistic analysis. To guarantee strong connectivity and create realistic hub structure:
+I construct a random directed graph with $n = 15$ nodes representing web pages. To guarantee strong connectivity and create realistic hub structure:
 
 \begin{itemize}
     \item I add strategic edges to form a connected backbone
@@ -195,14 +196,15 @@ Given the directed graph $G = (V, E)$ with adjacency matrix $L$, I construct the
 
 \begin{equation}
 M_{ij} = \begin{cases}
-\frac{1}{d_j^{\text{out}}} & \text{if } (j, i) \in E \\
+\frac{1}{d_j^{\text{out}}} & \text{if } (j, i) \in E \text{ and } d_j^{\text{out}} > 0 \\
+\frac{1}{n} & \text{if } d_j^{\text{out}} = 0 \\
 0 & \text{otherwise}
 \end{cases}
 \end{equation}
 
 where $d_j^{\text{out}}$ is the out-degree of node $j$. Note that $M$ is column-stochastic: $\sum_{i=1}^n M_{ij} = 1$ for all $j$.
 
-For dangling nodes (nodes with $d_j^{\text{out}} = 0$), I set the corresponding column to $\frac{1}{n}\mathbf{1}$, distributing probability uniformly to all nodes. In my graph, node 3 is a dangling node with no outgoing edges.
+For dangling nodes (nodes with $d_j^{\text{out}} = 0$), the corresponding column is set to $\frac{1}{n}\mathbf{1}$, distributing probability uniformly to all nodes. In my graph, node 3 is a dangling node with no outgoing edges.
 
 \subsection{Google Matrix with Damping Factor}
 
@@ -430,25 +432,7 @@ The spectral gap of 0.498 explains the rapid convergence (18 iterations). Figure
 
 \subsection{Spectral Gap vs. Damping Factor}
 
-I investigate how the damping factor affects the spectral gap, which directly controls convergence rate. Table \ref{tab:spectral_gap} presents detailed spectral analysis.
-
-\begin{table}[H]
-\centering
-\caption{Spectral Gap Analysis for Different Damping Factors}
-\label{tab:spectral_gap}
-\begin{tabular}{@{}ccccc@{}}
-\toprule
-$\alpha$ & $\lambda_1$ & $\lambda_2$ & Spectral Gap & $\lambda_2/\lambda_1$ \\ \midrule
-0.50 & 1.0 & 0.295066 & 0.704934 & 0.295066 \\
-0.70 & 1.0 & 0.413092 & 0.586908 & 0.413092 \\
-0.85 & 1.0 & 0.501612 & 0.498388 & 0.501612 \\
-0.90 & 1.0 & 0.531119 & 0.468881 & 0.531119 \\
-0.95 & 1.0 & 0.560625 & 0.439375 & 0.560625 \\
-0.99 & 1.0 & 0.584230 & 0.415770 & 0.584230 \\ \bottomrule
-\end{tabular}
-\end{table}
-
-Figure \ref{fig:spectral_alpha} demonstrates the inverse relationship between spectral gap and iterations, confirming theoretical predictions.
+I investigate how the damping factor affects the spectral gap, which directly controls convergence rate. Figure \ref{fig:spectral_alpha} demonstrates the inverse relationship between spectral gap and iterations, confirming theoretical predictions.
 
 \begin{figure}[H]
 \centering
@@ -605,20 +589,10 @@ Larry Page, Sergey Brin, Rajeev Motwani, and Terry Winograd.
 \textit{The PageRank Citation Ranking: Bringing Order to the Web}.
 Technical Report, Stanford InfoLab, 1999.
 
-\bibitem{gleich2015pagerank}
-David F. Gleich.
-\textit{PageRank Beyond the Web}.
-SIAM Review, 57(3):321--363, 2015.
-
-\bibitem{langville2006google}
-Amy N. Langville and Carl D. Meyer.
-\textit{Google's PageRank and Beyond: The Science of Search Engine Rankings}.
-Princeton University Press, 2006.
-
-\bibitem{golub2013matrix}
-Gene H. Golub and Charles F. Van Loan.
-\textit{Matrix Computations}.
-Johns Hopkins University Press, 4th edition, 2013.
+\bibitem{trefethen1997numerical}
+Lloyd N. Trefethen and David Bau.
+\textit{Numerical Linear Algebra}.
+SIAM, 1997.
 
 \end{thebibliography}
 
