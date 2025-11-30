@@ -43,6 +43,21 @@ The notebook is organized into sections:
 7. Spectral Analysis
 8. Summary and Analysis
 
+## Technical Report
+
+A comprehensive LaTeX technical report is available in the `report/` directory. To generate the PDF:
+
+```bash
+# First, run the notebook to generate figures
+jupyter notebook pagerank.ipynb  # Run all cells
+
+# Then compile the report
+cd report
+./compile_report.sh
+```
+
+See `report/README.md` for detailed instructions.
+
 ## Key Results
 
 - Power iteration converges efficiently for typical damping factors (α ≈ 0.85)
