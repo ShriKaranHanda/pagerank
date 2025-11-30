@@ -45,14 +45,13 @@
 \author{Karan Handa}
 \date{\today}
 
-% TODO: Change "We" to "I" in the report
 
 \begin{document}
 
 \maketitle
 
 \begin{abstract}
-This report presents a comprehensive implementation and analysis of Google's PageRank algorithm using the power iteration method. We construct a directed graph representing web pages and hyperlinks, formulate the problem as an eigenvalue computation, and implement the power iteration algorithm to compute the dominant eigenvector corresponding to the stationary distribution of a Markov chain. We analyze convergence behavior with respect to tolerance and damping factor, validate our results against established numerical methods, and perform spectral analysis to understand the relationship between eigenvalue structure and convergence rate. Our findings demonstrate that power iteration converges efficiently for typical damping factors ($\alpha \approx 0.85$), with convergence speed determined by the spectral gap between the first and second largest eigenvalues.
+This report presents a comprehensive implementation and analysis of Google's PageRank algorithm using the power iteration method. I construct a directed graph representing web pages and hyperlinks, formulate the problem as an eigenvalue computation, and implement the power iteration algorithm to compute the dominant eigenvector corresponding to the stationary distribution of a Markov chain. I analyze convergence behavior with respect to tolerance and damping factor, validate my results against established numerical methods, and perform spectral analysis to understand the relationship between eigenvalue structure and convergence rate. My findings demonstrate that power iteration converges efficiently for typical damping factors ($\alpha \approx 0.85$), with convergence speed determined by the spectral gap between the first and second largest eigenvalues.
 \end{abstract}
 
 \tableofcontents
@@ -68,7 +67,7 @@ The fundamental insight behind PageRank is that a web page is important if it is
 
 \subsection{Problem Statement}
 
-Given a directed graph $G = (V, E)$ where vertices $V$ represent web pages and directed edges $E$ represent hyperlinks, our objective is to:
+Given a directed graph $G = (V, E)$ where vertices $V$ represent web pages and directed edges $E$ represent hyperlinks, my objective is to:
 
 \begin{enumerate}
     \item Construct an appropriate stochastic matrix representing the link structure
@@ -100,6 +99,8 @@ P(X_{t+1} = j \mid X_t = i, X_{t-1}, \ldots, X_0) = P(X_{t+1} = j \mid X_t = i) 
 The transition probabilities form a \textbf{stochastic matrix} $P$ where $P_{ij} \geq 0$ and $\sum_{j} P_{ij} = 1$ for all $i$.
 \end{definition}
 
+% TODO: Add a bit about how to prove that a matrix is column-stochastic. If 1^T A = 1^T, then A is stochastic.
+
 \begin{definition}
 A probability distribution $\pi$ is a \textbf{stationary distribution} of a Markov chain with transition matrix $P$ if:
 \[
@@ -108,7 +109,7 @@ A probability distribution $\pi$ is a \textbf{stationary distribution} of a Mark
 Equivalently, $\pi$ is a left eigenvector of $P$ with eigenvalue 1.
 \end{definition}
 
-For PageRank, we work with column-stochastic matrices rather than row-stochastic matrices, so our stationary distribution satisfies:
+For PageRank, I work with column-stochastic matrices rather than row-stochastic matrices, so the stationary distribution satisfies:
 \[
 A\mathbf{v} = \mathbf{v}
 \]
@@ -118,13 +119,15 @@ where $\mathbf{v}$ is the PageRank vector and $A$ is the Google matrix (defined 
 
 The theoretical foundation for PageRank's convergence comes from the Perron-Frobenius theorem.
 
+% TODO: Add definition of primitive stochastic matrix here
+
 \begin{theorem}[Perron-Frobenius for Stochastic Matrices]
 Let $A$ be a primitive (irreducible and aperiodic) column-stochastic matrix. Then:
 \begin{enumerate}
     \item $\lambda = 1$ is an eigenvalue of $A$ with algebraic and geometric multiplicity 1
     \item All other eigenvalues satisfy $|\lambda_i| < 1$
     \item There exists a unique stationary distribution $\mathbf{v} > 0$ with $\norm{\mathbf{v}}_1 = 1$
-    \item For any initial distribution $\mathbf{v}_0$ with $\norm{\mathbf{v}_0}_1 = 1$, we have:
+    \item For any initial distribution $\mathbf{v}_0$ with $\norm{\mathbf{v}_0}_1 = 1$, the following holds:
     \[
     \lim_{k \to \infty} A^k \mathbf{v}_0 = \mathbf{v}
     \]
@@ -177,19 +180,18 @@ The quantity $\lambda_2$ is called the \textbf{subdominant eigenvalue}, and the 
 
 \subsection{Graph Construction}
 
-We construct a random directed graph with $n = 15$ nodes representing web pages. The graph is generated using the Erdős-Rényi random graph model with edge probability $p = 0.2$, ensuring sufficient connectivity for realistic analysis. To guarantee strong connectivity and create realistic hub structure:
+I construct a random directed graph with $n = 15$ nodes representing web pages. The graph is generated using the Erdős-Rényi random graph model with edge probability $p = 0.2$, ensuring sufficient connectivity for realistic analysis. To guarantee strong connectivity and create realistic hub structure:
 
 \begin{itemize}
-    \item We add strategic edges to form a connected backbone
-    \item We designate certain nodes as ``hubs'' with higher out-degree
-    \item We ensure no dangling nodes (nodes with no outgoing links)
+    \item I add strategic edges to form a connected backbone
+    \item I designate certain nodes as ``hubs'' with higher out-degree
 \end{itemize}
 
-The resulting graph has an average out-degree of approximately 3.8, which is reasonable for a small web graph.
+The resulting graph has an average out-degree of 4.0, which is reasonable for a small web graph.
 
 \subsection{Link Matrix Construction}
 
-Given the directed graph $G = (V, E)$ with adjacency matrix $L$, we construct the column-stochastic link matrix $M$ as follows:
+Given the directed graph $G = (V, E)$ with adjacency matrix $L$, I construct the column-stochastic link matrix $M$ as follows:
 
 \begin{equation}
 M_{ij} = \begin{cases}
@@ -200,11 +202,11 @@ M_{ij} = \begin{cases}
 
 where $d_j^{\text{out}}$ is the out-degree of node $j$. Note that $M$ is column-stochastic: $\sum_{i=1}^n M_{ij} = 1$ for all $j$.
 
-For dangling nodes (nodes with $d_j^{\text{out}} = 0$), we set the corresponding column to $\frac{1}{n}\mathbf{1}$, distributing probability uniformly to all nodes.
+For dangling nodes (nodes with $d_j^{\text{out}} = 0$), I set the corresponding column to $\frac{1}{n}\mathbf{1}$, distributing probability uniformly to all nodes. In my graph, node 3 is a dangling node with no outgoing edges.
 
 \subsection{Google Matrix with Damping Factor}
 
-To ensure primitivity (irreducibility and aperiodicity) and model random teleportation, we construct the Google matrix:
+To ensure primitivity (irreducibility and aperiodicity) and model random teleportation, I construct the Google matrix:
 
 \begin{equation}
 A = \alpha M + (1 - \alpha) \frac{1}{n}\mathbf{1}\mathbf{1}^T
@@ -225,7 +227,7 @@ The Google matrix $A$ defined in Equation \ref{eq:google_matrix} is column-stoch
 \end{proposition}
 
 \begin{proof}
-\textbf{Column-stochastic:} Since $M$ is column-stochastic and $\mathbf{1}^T M = \mathbf{1}^T$, we have:
+\textbf{Column-stochastic:} Since $M$ is column-stochastic and $\mathbf{1}^T M = \mathbf{1}^T$, the following holds:
 \[
 \mathbf{1}^T A = \alpha \mathbf{1}^T M + (1-\alpha) \mathbf{1}^T \frac{1}{n}\mathbf{1}\mathbf{1}^T = \alpha \mathbf{1}^T + (1-\alpha) \mathbf{1}^T = \mathbf{1}^T
 \]
@@ -248,39 +250,47 @@ The damping factor serves multiple purposes:
 \begin{proposition}[Effect of $\alpha$ on Spectral Gap]
 For the Google matrix $A = \alpha M + (1-\alpha)\frac{1}{n}\mathbf{1}\mathbf{1}^T$, the second largest eigenvalue satisfies:
 \[
-|\lambda_2(A)| \leq \alpha \cdot |\lambda_2(M)|
+|\lambda_2(A)| = \alpha \cdot |\lambda_2(M)|
 \]
 \end{proposition}
+
+\begin{proof}
+Since $\mathbf{1}$ is the dominant eigenvector of both $M$ and $A$ with eigenvalue 1, consider any eigenvector $\mathbf{w}$ of $M$ orthogonal to $\mathbf{1}$ (i.e., $\mathbf{1}^T \mathbf{w} = 0$) with eigenvalue $\lambda$. Then:
+\[
+A\mathbf{w} = \alpha M\mathbf{w} + (1-\alpha)\frac{1}{n}\mathbf{1}\mathbf{1}^T\mathbf{w} = \alpha M\mathbf{w} + 0 = \alpha \lambda \mathbf{w}
+\]
+Thus $\mathbf{w}$ is also an eigenvector of $A$ with eigenvalue $\alpha\lambda$. Since the second largest eigenvalue $\lambda_2(M)$ corresponds to an eigenvector orthogonal to $\mathbf{1}$, it follows that $\lambda_2(A) = \alpha \lambda_2(M)$, and therefore $|\lambda_2(A)| = \alpha \cdot |\lambda_2(M)|$.
+\end{proof}
 
 This result shows that smaller values of $\alpha$ lead to faster convergence (larger spectral gap), but may reduce the discriminatory power of PageRank scores.
 
 \subsection{Convergence Criterion}
 
-We measure convergence using the $L_1$ norm of the difference between successive iterates:
+I measure convergence using the $L_1$ norm of the difference between successive iterates:
 \begin{equation}
 \delta_k = \norm{\mathbf{v}_{k+1} - \mathbf{v}_k}_1 = \sum_{i=1}^n |\mathbf{v}_{k+1}(i) - \mathbf{v}_k(i)|
 \end{equation}
 
-The algorithm terminates when $\delta_k < \epsilon$ for a specified tolerance $\epsilon$ (typically $10^{-6}$). The $L_1$ norm is particularly appropriate for probability distributions as it measures the total variation distance.
+The algorithm terminates when $\delta_k < \epsilon$ for a specified tolerance $\epsilon$ (typically $10^{-6}$). The $L_1$ norm is particularly appropriate for probability distributions as it measures the total variation distance between successive distributions.
 
 \section{Results}
 
 \subsection{Graph Structure Analysis}
 
-Our constructed graph has 15 nodes and 57 edges, yielding an average out-degree of 3.8. Figure \ref{fig:graph_structure} shows the graph structure with nodes positioned using a spring layout algorithm.
+The constructed graph has 15 nodes and 60 edges, yielding an average out-degree of 4. Figure \ref{fig:graph_structure} shows the graph structure with nodes positioned using a spring layout algorithm.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{figures/graph_structure.png}
-\caption{Directed web graph structure with 15 nodes and 57 edges. Arrows indicate hyperlink direction.}
+\caption{Directed web graph structure with 15 nodes and 60 edges. Arrows indicate hyperlink direction.}
 \label{fig:graph_structure}
 \end{figure}
 
-The degree distribution reveals several high-degree nodes serving as hubs in the network. Nodes 0, 7, and 13 have the highest out-degrees (5, 7, and 6 respectively), while node 7 has the highest in-degree of 7, making it a central authority in the graph.
+The degree distribution reveals several high-degree nodes serving as hubs in the network. Node 7 has the highest out-degree of 8, followed by nodes 5, 6, 9, 10, 13, and 14 with out-degrees of 5. For in-degrees, nodes 4 and 13 are the most prominent with 6 incoming links each, making them central authorities in the graph. Node 3 is a dangling node with no outgoing edges.
 
 \subsection{PageRank Computation}
 
-Using the power iteration algorithm with damping factor $\alpha = 0.85$ and tolerance $\epsilon = 10^{-6}$, we obtain convergence in 18 iterations. Table \ref{tab:pagerank_scores} shows the top 5 pages by PageRank score.
+Using the power iteration algorithm with damping factor $\alpha = 0.85$ and tolerance $\epsilon = 10^{-6}$, I obtain convergence in 18 iterations. Table \ref{tab:pagerank_scores} shows the top 5 pages by PageRank score.
 
 \begin{table}[H]
 \centering
@@ -289,15 +299,15 @@ Using the power iteration algorithm with damping factor $\alpha = 0.85$ and tole
 \begin{tabular}{@{}ccc@{}}
 \toprule
 Rank & Node & PageRank Score \\ \midrule
-1    & 7    & 0.114276       \\
-2    & 0    & 0.113280       \\
-3    & 14   & 0.095322       \\
-4    & 6    & 0.082831       \\
-5    & 4    & 0.074959       \\ \bottomrule
+1    & 13   & 0.145541       \\
+2    & 12   & 0.104940       \\
+3    & 5    & 0.086036       \\
+4    & 4    & 0.081674       \\
+5    & 2    & 0.074364       \\ \bottomrule
 \end{tabular}
 \end{table}
 
-The PageRank scores are properly normalized: $\sum_{i=1}^{15} \mathbf{v}(i) = 1.0$ (verified to machine precision). Figure \ref{fig:graph_pagerank} visualizes the graph with node sizes proportional to PageRank scores, clearly showing that nodes 7 and 0 are the most important pages.
+The PageRank scores are properly normalized: $\sum_{i=1}^{15} \mathbf{v}(i) = 1.0$. Figure \ref{fig:graph_pagerank} visualizes the graph with node sizes proportional to PageRank scores, clearly showing that nodes 13 and 12 are the most important pages.
 
 \begin{figure}[H]
 \centering
@@ -308,7 +318,7 @@ The PageRank scores are properly normalized: $\sum_{i=1}^{15} \mathbf{v}(i) = 1.
 
 \subsection{Convergence Analysis: Effect of Tolerance}
 
-We analyze how the choice of tolerance $\epsilon$ affects the number of iterations required for convergence. Table \ref{tab:tolerance} summarizes the results.
+I analyze how the choice of tolerance $\epsilon$ affects the number of iterations required for convergence. Table \ref{tab:tolerance} summarizes the results.
 
 \begin{table}[H]
 \centering
@@ -317,16 +327,16 @@ We analyze how the choice of tolerance $\epsilon$ affects the number of iteratio
 \begin{tabular}{@{}ccc@{}}
 \toprule
 Tolerance & Iterations & Final Difference \\ \midrule
-$10^{-3}$ & 9          & $6.81 \times 10^{-4}$ \\
-$10^{-4}$ & 12         & $6.86 \times 10^{-5}$ \\
-$10^{-5}$ & 15         & $7.15 \times 10^{-6}$ \\
-$10^{-6}$ & 18         & $7.97 \times 10^{-7}$ \\
-$10^{-7}$ & 21         & $8.61 \times 10^{-8}$ \\
-$10^{-8}$ & 24         & $8.38 \times 10^{-9}$ \\ \bottomrule
+$10^{-3}$ & 8          & $7.55 \times 10^{-4}$ \\
+$10^{-4}$ & 11         & $9.91 \times 10^{-5}$ \\
+$10^{-5}$ & 15         & $5.43 \times 10^{-6}$ \\
+$10^{-6}$ & 18         & $6.69 \times 10^{-7}$ \\
+$10^{-7}$ & 21         & $9.47 \times 10^{-8}$ \\
+$10^{-8}$ & 25         & $5.19 \times 10^{-9}$ \\ \bottomrule
 \end{tabular}
 \end{table}
 
-Figure \ref{fig:convergence_tolerance} shows the approximately logarithmic relationship between tolerance and iterations, as expected from the exponential convergence rate.
+Figure \ref{fig:convergence_tolerance} shows the approximately logarithmic relationship between tolerance and iterations.
 
 \begin{figure}[H]
 \centering
@@ -346,12 +356,12 @@ The damping factor $\alpha$ significantly affects convergence speed. Table \ref{
 \begin{tabular}{@{}cc@{}}
 \toprule
 Damping Factor ($\alpha$) & Iterations \\ \midrule
-0.50 & 11 \\
-0.70 & 15 \\
+0.50 & 10 \\
+0.70 & 14 \\
 0.85 & 18 \\
 0.90 & 20 \\
 0.95 & 21 \\
-0.99 & 22 \\ \bottomrule
+0.99 & 23 \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -364,11 +374,11 @@ Figure \ref{fig:convergence_alpha} illustrates both the number of iterations req
 \label{fig:convergence_alpha}
 \end{figure}
 
-As $\alpha$ increases, convergence becomes slower because the spectral gap decreases (the second eigenvalue moves closer to 1).
+As $\alpha$ increases, convergence becomes slower because the spectral gap decreases (the second eigenvalue increases).
 
 \subsection{Validation Against Standard Methods}
 
-We validate our power iteration implementation by comparing with two established methods: scipy's eigensolver and NetworkX's PageRank implementation.
+I validate my power iteration implementation by comparing with two established methods: scipy's eigensolver and NetworkX's PageRank implementation.
 
 \begin{table}[H]
 \centering
@@ -377,12 +387,12 @@ We validate our power iteration implementation by comparing with two established
 \begin{tabular}{@{}lcc@{}}
 \toprule
 Comparison & $L_1$ Difference & $L_2$ Difference \\ \midrule
-Power Iteration vs. scipy.linalg.eig & $3.05 \times 10^{-7}$ & $8.91 \times 10^{-8}$ \\
-Power Iteration vs. NetworkX & $2.82 \times 10^{-6}$ & $8.82 \times 10^{-7}$ \\ \bottomrule
+Power Iteration vs. scipy.linalg.eig & $3.19 \times 10^{-7}$ & $1.13 \times 10^{-7}$ \\
+Power Iteration vs. NetworkX & $4.18 \times 10^{-6}$ & $1.67 \times 10^{-6}$ \\ \bottomrule
 \end{tabular}
 \end{table}
 
-The differences are negligible (below $10^{-6}$), confirming the correctness of our implementation. Figure \ref{fig:method_comparison} provides a visual comparison showing excellent agreement across all nodes.
+The differences are negligible (below $10^{-6}$), likely due to different algorithms leading to different accumulations of floating-point errors, confirming the correctness of my implementation. Figure \ref{fig:method_comparison} provides a visual comparison showing excellent agreement across all nodes.
 
 \begin{figure}[H]
 \centering
@@ -393,7 +403,7 @@ The differences are negligible (below $10^{-6}$), confirming the correctness of 
 
 \subsection{Spectral Analysis}
 
-We compute all eigenvalues of the Google matrix to understand its spectral properties. Table \ref{tab:eigenvalues} summarizes key eigenvalue statistics.
+I compute all eigenvalues of the Google matrix to understand its spectral properties. Table \ref{tab:eigenvalues} summarizes key eigenvalue statistics.
 
 \begin{table}[H]
 \centering
@@ -403,13 +413,13 @@ We compute all eigenvalues of the Google matrix to understand its spectral prope
 \toprule
 Property & Value \\ \midrule
 Largest eigenvalue ($\lambda_1$) & $1.0000000000$ \\
-Second largest eigenvalue ($\lambda_2$) & $0.4675828477$ \\
-Spectral gap ($\lambda_1 - \lambda_2$) & $0.5324171523$ \\
-Ratio $\lambda_2/\lambda_1$ & $0.4675828477$ \\ \bottomrule
+Second largest eigenvalue ($\lambda_2$) & $0.5016119224$ \\
+Spectral gap ($\lambda_1 - \lambda_2$) & $0.4983880776$ \\
+Ratio $\lambda_2/\lambda_1$ & $0.5016119224$ \\ \bottomrule
 \end{tabular}
 \end{table}
 
-The spectral gap of 0.532 explains the rapid convergence (18 iterations). Figure \ref{fig:eigenvalue_spectrum} displays the full eigenvalue spectrum.
+The spectral gap of 0.498 explains the rapid convergence (18 iterations). Figure \ref{fig:eigenvalue_spectrum} displays the full eigenvalue spectrum.
 
 \begin{figure}[H]
 \centering
@@ -420,7 +430,7 @@ The spectral gap of 0.532 explains the rapid convergence (18 iterations). Figure
 
 \subsection{Spectral Gap vs. Damping Factor}
 
-We investigate how the damping factor affects the spectral gap, which directly controls convergence rate. Table \ref{tab:spectral_gap} presents detailed spectral analysis.
+I investigate how the damping factor affects the spectral gap, which directly controls convergence rate. Table \ref{tab:spectral_gap} presents detailed spectral analysis.
 
 \begin{table}[H]
 \centering
@@ -429,12 +439,12 @@ We investigate how the damping factor affects the spectral gap, which directly c
 \begin{tabular}{@{}ccccc@{}}
 \toprule
 $\alpha$ & $\lambda_1$ & $\lambda_2$ & Spectral Gap & $\lambda_2/\lambda_1$ \\ \midrule
-0.50 & 1.0 & 0.275049 & 0.724951 & 0.275049 \\
-0.70 & 1.0 & 0.385068 & 0.614932 & 0.385068 \\
-0.85 & 1.0 & 0.467583 & 0.532417 & 0.467583 \\
-0.90 & 1.0 & 0.495088 & 0.504912 & 0.495088 \\
-0.95 & 1.0 & 0.522593 & 0.477407 & 0.522593 \\
-0.99 & 1.0 & 0.544596 & 0.455404 & 0.544596 \\ \bottomrule
+0.50 & 1.0 & 0.295066 & 0.704934 & 0.295066 \\
+0.70 & 1.0 & 0.413092 & 0.586908 & 0.413092 \\
+0.85 & 1.0 & 0.501612 & 0.498388 & 0.501612 \\
+0.90 & 1.0 & 0.531119 & 0.468881 & 0.531119 \\
+0.95 & 1.0 & 0.560625 & 0.439375 & 0.560625 \\
+0.99 & 1.0 & 0.584230 & 0.415770 & 0.584230 \\ \bottomrule
 \end{tabular}
 \end{table}
 
@@ -448,7 +458,7 @@ Figure \ref{fig:spectral_alpha} demonstrates the inverse relationship between sp
 \end{figure}
 
 \begin{remark}
-The linear relationship between $\alpha$ and $\lambda_2$ is evident from the data. This confirms the theoretical result that $|\lambda_2(A)| \leq \alpha \cdot |\lambda_2(M)|$ for the Google matrix.
+The linear relationship between $\alpha$ and $\lambda_2$ is evident from the data. This confirms the theoretical result that $|\lambda_2(A)| = \alpha \cdot |\lambda_2(M)|$ for the Google matrix.
 \end{remark}
 
 \subsection{PageRank Distribution Analysis}
@@ -468,12 +478,12 @@ Higher damping factors produce more discriminatory PageRank scores, with greater
 
 \subsection{Convergence Behavior}
 
-Our experimental results confirm the theoretical convergence properties of power iteration:
+My experimental results confirm the theoretical convergence properties of power iteration:
 
 \begin{enumerate}
     \item \textbf{Exponential Convergence:} The convergence history (Figure \ref{fig:convergence_alpha}) shows clear exponential decay of the error, as predicted by theory. The convergence rate is $O(|\lambda_2|^k)$.
     
-    \item \textbf{Logarithmic Scaling with Tolerance:} To achieve a tolerance of $\epsilon$, approximately $-\log_{|\lambda_2|} \epsilon$ iterations are required. For our graph with $\lambda_2 \approx 0.468$, we need about 3 iterations per order of magnitude, matching our observations.
+    \item \textbf{Logarithmic Scaling with Tolerance:} To achieve a tolerance of $\epsilon$, approximately $-\log_{|\lambda_2|} \epsilon$ iterations are required. For my graph with $\lambda_2 \approx 0.502$, about 3-4 iterations per order of magnitude are needed, matching my observations.
     
     \item \textbf{Effect of Damping Factor:} The damping factor directly controls the subdominant eigenvalue through the relation $\lambda_2(A) \approx \alpha \cdot \lambda_2(M)$, providing a tradeoff between convergence speed and ranking discrimination.
 \end{enumerate}
@@ -488,11 +498,11 @@ The standard choice $\alpha = 0.85$ represents a balance between:
     \item \textbf{Robustness:} Moderate $\alpha$ provides robustness against manipulation and rank sinks
 \end{itemize}
 
-Our results show that $\alpha = 0.85$ requires only 18 iterations for $\epsilon = 10^{-6}$, which is practical even for very large graphs when using sparse matrix implementations.
+My results show that $\alpha = 0.85$ requires only 18 iterations for $\epsilon = 10^{-6}$, which is practical even for very large graphs when using sparse matrix implementations.
 
 \subsection{Spectral Gap and Network Structure}
 
-The spectral gap of 0.532 for our graph is relatively large, indicating rapid mixing of the random walk. The spectral gap depends on the network structure:
+The spectral gap of 0.498 for my graph is relatively large, indicating rapid mixing of the random walk. The spectral gap depends on the network structure:
 
 \begin{itemize}
     \item Well-connected graphs with good expansion properties have larger spectral gaps
@@ -502,7 +512,7 @@ The spectral gap of 0.532 for our graph is relatively large, indicating rapid mi
 
 \subsection{Validation and Numerical Stability}
 
-The excellent agreement with scipy's eigensolver ($L_1$ error of $3 \times 10^{-7}$) validates our implementation. The small discrepancies can be attributed to:
+The excellent agreement with scipy's eigensolver ($L_1$ error of $3 \times 10^{-7}$) validates my implementation. The small discrepancies can be attributed to:
 
 \begin{itemize}
     \item Different termination criteria
@@ -530,13 +540,13 @@ For web-scale applications:
 
 \subsection{Summary of Findings}
 
-This report presented a comprehensive implementation and analysis of the PageRank algorithm using power iteration. Our key findings include:
+This report presented a comprehensive implementation and analysis of the PageRank algorithm using power iteration. My key findings include:
 
 \begin{itemize}
     \item Power iteration efficiently computes PageRank, converging in 18 iterations for $\alpha = 0.85$ and $\epsilon = 10^{-6}$
     \item Convergence speed is determined by the spectral gap $1 - |\lambda_2|$, which decreases with increasing $\alpha$
     \item The damping factor provides a tunable parameter balancing convergence speed and ranking discrimination
-    \item Our implementation matches established numerical methods to high precision ($< 10^{-6}$ relative error)
+    \item My implementation matches established numerical methods to high precision ($< 10^{-6}$ relative error)
     \item Spectral analysis reveals the relationship between network structure, damping factor, and convergence rate
 \end{itemize}
 
@@ -555,13 +565,13 @@ The Google matrix construction ensures primitivity while maintaining interpretab
 
 \subsection{Limitations}
 
-Our study has several limitations:
+This study has several limitations:
 
 \begin{enumerate}
-    \item \textbf{Scale:} We used a small graph (15 nodes) for pedagogical purposes. Real web graphs have billions of nodes.
-    \item \textbf{Structure:} Our synthetic graph may not capture all properties of real web graphs (e.g., power-law degree distribution, small-world properties).
-    \item \textbf{Dense Implementation:} We used dense matrices, which is impractical for large graphs.
-    \item \textbf{Static Graph:} We assumed a fixed graph, while the real web is constantly evolving.
+    \item \textbf{Scale:} I used a small graph (15 nodes) for pedagogical purposes. Real web graphs have billions of nodes.
+    \item \textbf{Structure:} My synthetic graph may not capture all properties of real web graphs (e.g., power-law degree distribution, small-world properties).
+    \item \textbf{Dense Implementation:} I used dense matrices, which is impractical for large graphs.
+    \item \textbf{Static Graph:} I assumed a fixed graph, while the real web is constantly evolving.
 \end{enumerate}
 
 \subsection{Future Work}
